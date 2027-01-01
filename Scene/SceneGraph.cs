@@ -24,7 +24,6 @@ namespace NCoreEngine.Scene
             Objects.Clear();
             Array.Clear(TerrainHeights, 0, TerrainHeights.Length);
 
-            // Стартовый пол и куб-ориентир (камеру или игрока разработчик добавляет сам!)
             Objects.Add(new GameObject
             {
                 Name = "NCore_Cube",
@@ -46,7 +45,6 @@ namespace NCoreEngine.Scene
             });
         }
 
-        // Честная проверка: есть ли на сцене Камера или Персонаж игрока
         public bool CanStartPlayMode(out GameObject? entryPoint, out string errorReason)
         {
             entryPoint = Objects.FirstOrDefault(o => o.IsActive && o.Role == EntityRole.PlayerController)
@@ -109,4 +107,3 @@ namespace NCoreEngine.Scene
         }
     }
 }
-ы
