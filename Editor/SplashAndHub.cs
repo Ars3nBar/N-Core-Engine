@@ -15,7 +15,6 @@ namespace NCoreEngine.Editor
         private static List<NCoreProject> recentProjects = new();
         private static bool initializedHub = false;
 
-        // Поля создания нового проекта
         private static string newProjectName = "MyFirstGame";
         private static string selectedAvatarPath = "";
         private static bool typingProjectName = false;
@@ -30,7 +29,6 @@ namespace NCoreEngine.Editor
             int cx = sw / 2;
             int cy = sh / 2 - 20;
 
-            // Вращающееся ядро N-Core
             var box = new Rectangle(cx - 42, cy - 85, 84, 84);
             Raylib.DrawRectangleRounded(box, 0.24f, 8, new Color(22, 26, 35, 255));
             Raylib.DrawRectangleRoundedLines(box, 0.24f, 8, 2.5f, EngineTheme.Amber);
@@ -44,14 +42,12 @@ namespace NCoreEngine.Editor
             int swText = EngineTheme.MeasureText(sub, 12);
             EngineTheme.DrawText(sub, cx - swText / 2, cy + 52, 12, EngineTheme.TextMuted);
 
-            // Полоса загрузки
             var track = new Rectangle(cx - 180, cy + 84, 360, 8);
             Raylib.DrawRectangleRounded(track, 0.5f, 6, new Color(26, 30, 39, 255));
             var fill = new Rectangle(track.X, track.Y, track.Width * progress, track.Height);
             Raylib.DrawRectangleRounded(fill, 0.5f, 6, EngineTheme.Amber);
         }
 
-        // Возвращает true, когда пользователь создал или открыл проект
         public static bool DrawProjectHub(int sw, int sh)
         {
             if (!initializedHub)
@@ -62,7 +58,6 @@ namespace NCoreEngine.Editor
 
             Raylib.ClearBackground(EngineTheme.BgWindow);
 
-            // Шапка Hub
             Raylib.DrawRectangle(0, 0, sw, 64, EngineTheme.BgHeader);
             Raylib.DrawLine(0, 64, sw, 64, EngineTheme.Border);
             EngineTheme.DrawText("N-CORE ENGINE  //  МЕНЕДЖЕР ПРОЕКТОВ (.ncproj)", 24, 21, 18, EngineTheme.Amber);
@@ -72,8 +67,8 @@ namespace NCoreEngine.Editor
                 EngineTheme.IsDark = !EngineTheme.IsDark;
             }
 
-            // Левая колонка: Недавние проекты
             var leftCard = new Rectangle(24, 88, sw - 460, sh - 120);
+            float leftBottom = leftCard.Y + leftCard.Height;
             Raylib.DrawRectangleRounded(leftCard, 0.04f, 6, EngineTheme.BgPanel);
             Raylib.DrawRectangleRoundedLines(leftCard, 0.04f, 6, 1f, EngineTheme.Border);
             EngineTheme.DrawText("НЕДАВНИЕ ПРОЕКТЫ", (int)leftCard.X + 20, (int)leftCard.Y + 18, 14, EngineTheme.TextMain);
@@ -89,14 +84,15 @@ namespace NCoreEngine.Editor
                 {
                     var p = recentProjects[i];
                     int py = (int)leftCard.Y + 54 + i * 74;
-                    if (py + 64 > leftCard.Bottom) break;
+                    if (py + 64 > leftBottom) break;
 
                     var itemRect = new Rectangle(leftCard.X + 18, py, leftCard.Width - 36, 64);
+                    float itemRight = itemRect.X + itemRect.Width;
                     Raylib.DrawRectangleRounded(itemRect, 0.16f, 6, EngineTheme.BgCard);
                     Raylib.DrawRectangleRoundedLines(itemRect, 0.16f, 6, 1f, EngineTheme.Border);
 
-                    // Аватарка проекта (кастомная картинка или иконка N)
                     var avRect = new Rectangle(itemRect.X + 10, itemRect.Y + 8, 48, 48);
+                    float avRight = avRect.X + avRect.Width;
                     if (p.AvatarTexture.HasValue && p.AvatarTexture.Value.Id > 0)
                     {
                         var tex = p.AvatarTexture.Value;
@@ -109,10 +105,10 @@ namespace NCoreEngine.Editor
                         EngineTheme.DrawText("N", (int)avRect.X + 17, (int)avRect.Y + 12, 20, EngineTheme.Amber);
                     }
 
-                    EngineTheme.DrawText($"{p.Name}.ncproj", (int)avRect.Right + 14, py + 12, 15, EngineTheme.TextMain);
-                    EngineTheme.DrawText($"Путь: {p.ProjectFolder}", (int)avRect.Right + 14, py + 36, 11, EngineTheme.TextMuted);
+                    EngineTheme.DrawText($"{p.Name}.ncproj", (int)avRight + 14, py + 12, 15, EngineTheme.TextMain);
+                    EngineTheme.DrawText($"Путь: {p.ProjectFolder}", (int)avRight + 14, py + 36, 11, EngineTheme.TextMuted);
 
-                    if (EngineTheme.DrawButton(new Rectangle(itemRect.Right - 115, py + 16, 100, 32), "Открыть", true))
+                    if (EngineTheme.DrawButton(new Rectangle(itemRight - 115, py + 16, 100, 32), "Открыть", true))
                     {
                         ProjectManager.OpenProject(p);
                         return true;
@@ -120,8 +116,8 @@ namespace NCoreEngine.Editor
                 }
             }
 
-            // Правая колонка: Создание нового проекта
             var rightCard = new Rectangle(sw - 416, 88, 392, sh - 120);
+            float rightBottom = rightCard.Y + rightCard.Height;
             Raylib.DrawRectangleRounded(rightCard, 0.04f, 6, EngineTheme.BgPanel);
             Raylib.DrawRectangleRoundedLines(rightCard, 0.04f, 6, 1f, EngineTheme.Border);
             EngineTheme.DrawText("СОЗДАТЬ НОВЫЙ ПРОЕКТ", (int)rightCard.X + 20, (int)rightCard.Y + 18, 14, EngineTheme.Amber);
@@ -147,7 +143,6 @@ namespace NCoreEngine.Editor
             string cursor = typingProjectName && ((int)(Raylib.GetTime() * 2) % 2 == 0) ? "_" : "";
             EngineTheme.DrawText(newProjectName + cursor, (int)nameBox.X + 12, (int)nameBox.Y + 9, 13, EngineTheme.TextMain);
 
-            // Выбор аватарки проекта (ищет PNG/JPG в папке Загрузки или рядом)
             EngineTheme.DrawText("Аватарка проекта (необязательно):", (int)rightCard.X + 20, (int)rightCard.Y + 134, 12, EngineTheme.TextMuted);
             string avLabel = string.IsNullOrEmpty(selectedAvatarPath) ? "Стандартная иконка N-Core" : System.IO.Path.GetFileName(selectedAvatarPath);
             EngineTheme.DrawText(avLabel, (int)rightCard.X + 20, (int)rightCard.Y + 156, 12, EngineTheme.AmberLight);
@@ -160,7 +155,7 @@ namespace NCoreEngine.Editor
                 if (System.IO.File.Exists(dlIcon)) selectedAvatarPath = dlIcon;
             }
 
-            if (EngineTheme.DrawButton(new Rectangle(rightCard.X + 20, rightCard.Bottom - 62, rightCard.Width - 40, 42), "Создать и открыть проект", true))
+            if (EngineTheme.DrawButton(new Rectangle(rightCard.X + 20, rightBottom - 62, rightCard.Width - 40, 42), "Создать и открыть проект", true))
             {
                 ProjectManager.CreateProject(newProjectName, selectedAvatarPath);
                 return true;
@@ -170,4 +165,3 @@ namespace NCoreEngine.Editor
         }
     }
 }
-
