@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>N-Core-Engine-Setup</AssemblyName>
+    <Product>N-Core Engine Installer — N-Core production</Product>
+    <Company>N-Core production</Company>
+    <Copyright>© 2026–2027 N-Core production. Все права защищены.</Copyright>
+    <ApplicationIcon Condition="Exists('..\Assets\ncore_icon.ico')">..\Assets\ncore_icon.ico</ApplicationIcon>
+    <PublishSingleFile>true</PublishSingleFile>
+    <SelfContained>true</SelfContained>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+    <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="..\publish\engine\N-Core-Engine.exe" LogicalName="N-Core-Engine.exe" Condition="Exists('..\publish\engine\N-Core-Engine.exe')" />
+  </ItemGroup>
+
+</Project>
