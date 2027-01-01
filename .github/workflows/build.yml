@@ -1,0 +1,81 @@
+name: Build & Auto-Release N-Core Engine
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release-build:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 15
+
+      - name: Setup Python & Generate Official .ICO Icon
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Run Icon Generator
+        run: |
+          pip install pillow
+          python Tools/make_icon.py
+
+      - name: Setup .NET 8
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Publish N-Core-Engine.exe
+        run: dotnet publish N-Core-Engine.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -o ./publish/engine
+
+      - name: Publish Custom Installer (N-Core-Engine-Setup.exe)
+        if: hashFiles('Installer/Installer.csproj') != ''
+        run: dotnet publish Installer/Installer.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -o ./publish/setup
+
+      - name: Build Structured Release Changelog
+        id: meta
+        shell: pwsh
+        run: |
+          $raw = git log -n 10 --pretty=format:"%s"
+          $added = @()
+          $fixed = @()
+          $removed = @()
+          $other = @()
+
+          foreach ($line in $raw) {
+            if ($line -match "^(add|feat|\+|добав)") { $added += "- $line" }
+            elseif ($line -match "^(fix|bug|испр|фикс)") { $fixed += "- $line" }
+            elseif ($line -match "^(del|rem|drop|\-|удал)") { $removed += "- $line" }
+            else { $other += "- $line" }
+          }
+
+          $ver = "v0.2.$($env:GITHUB_RUN_NUMBER)"
+          $md = "# ⚡ N-Core Engine $ver`n`n"
+          $md += "**Студия:** N-Core production (Ars3nBar)`n`n"
+
+          if ($added.Count -gt 0)   { $md += "### ✨ Добавлено`n$($added -join "`n")`n`n" }
+          if ($fixed.Count -gt 0)   { $md += "### 🛠 Исправлено и улучшено`n$($fixed -join "`n")`n`n" }
+          if ($removed.Count -gt 0) { $md += "### 🗑 Удалено`n$($removed -join "`n")`n`n" }
+          if ($other.Count -gt 0)   { $md += "### 📦 Изменения в сборке`n$($other -join "`n")`n`n" }
+
+          $md += "---`n*Автоматическая релизная сборка N-Core production.*"
+          $md | Out-File -FilePath release_notes.md -Encoding utf8
+          echo "tag=$ver" >> $env:GITHUB_OUTPUT
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.meta.outputs.tag }}
+          name: "N-Core Engine ${{ steps.meta.outputs.tag }} — N-Core production"
+          body_path: release_notes.md
+          make_latest: true
+          files: |
+            ./publish/engine/N-Core-Engine.exe
+            ./publish/setup/N-Core-Engine-Setup.exe
