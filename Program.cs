@@ -526,6 +526,8 @@ namespace NCoreEngine
         {
             Raylib.DrawRectangle(0, 0, sw, sh, new Color(0, 0, 0, 170));
             var box = new Rectangle(sw / 2 - 260, sh / 2 - 190, 520, 380);
+            float boxRight = box.X + box.Width;
+            float boxBottom = box.Y + box.Height;
             Raylib.DrawRectangleRounded(box, 0.06f, 8, EngineTheme.BgPanel);
             Raylib.DrawRectangleRoundedLines(box, 0.06f, 8, 2f, EngineTheme.Amber);
 
@@ -538,13 +540,13 @@ namespace NCoreEngine
 
             if (releaseDetails != null && releaseDetails.HasUpdate && !isUpdatingNow)
             {
-                if (EngineTheme.DrawButton(new Rectangle(box.X + 20, box.Bottom - 54, 230, 36), "Скачать и установить", true))
+                if (EngineTheme.DrawButton(new Rectangle(box.X + 20, boxBottom - 54, 230, 36), "Скачать и установить", true))
                 {
                     isUpdatingNow = true;
                     _ = EngineUpdater.InstallUpdateAsync(releaseDetails.DownloadUrl);
                 }
             }
-            if (EngineTheme.DrawButton(new Rectangle(box.Right - 140, box.Bottom - 54, 120, 36), "Закрыть"))
+            if (EngineTheme.DrawButton(new Rectangle(boxRight - 140, boxBottom - 54, 120, 36), "Закрыть"))
                 showUpdateModal = false;
         }
     }
