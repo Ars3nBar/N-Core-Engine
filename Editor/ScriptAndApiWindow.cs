@@ -24,6 +24,8 @@ namespace NCoreEngine.Editor
 
             Raylib.DrawRectangle(0, 0, sw, sh, new Color(0, 0, 0, 165));
             var box = new Rectangle(sw / 2 - 250, sh / 2 - 195, 500, 390);
+            float boxRight = box.X + box.Width;
+            float boxBottom = box.Y + box.Height;
             Raylib.DrawRectangleRounded(box, 0.06f, 8, EngineTheme.BgPanel);
             Raylib.DrawRectangleRoundedLines(box, 0.06f, 8, 2f, EngineTheme.Amber);
 
@@ -67,14 +69,14 @@ namespace NCoreEngine.Editor
                 }
             }
 
-            if (EngineTheme.DrawButton(new Rectangle(box.X + 22, box.Bottom - 54, 220, 36), "Создать и привязать", true))
+            if (EngineTheme.DrawButton(new Rectangle(box.X + 22, boxBottom - 54, 220, 36), "Создать и привязать", true))
             {
                 string created = ScriptFileFactory.CreateScriptFile(scriptBaseName, chosenLang);
                 if (targetObj != null) targetObj.AttachedScriptFile = created;
                 ConsoleLogger.Log($"Создан файл логики: {created}");
                 ShowCreateScriptModal = false;
             }
-            if (EngineTheme.DrawButton(new Rectangle(box.Right - 142, box.Bottom - 54, 120, 36), "Отмена"))
+            if (EngineTheme.DrawButton(new Rectangle(boxRight - 142, boxBottom - 54, 120, 36), "Отмена"))
             {
                 ShowCreateScriptModal = false;
             }
@@ -86,6 +88,8 @@ namespace NCoreEngine.Editor
 
             Raylib.DrawRectangle(0, 0, sw, sh, new Color(0, 0, 0, 175));
             var box = new Rectangle(sw / 2 - 380, sh / 2 - 240, 760, 480);
+            float boxRight = box.X + box.Width;
+            float boxBottom = box.Y + box.Height;
             Raylib.DrawRectangleRounded(box, 0.05f, 8, EngineTheme.BgPanel);
             Raylib.DrawRectangleRoundedLines(box, 0.05f, 8, 2f, EngineTheme.Amber);
 
@@ -109,7 +113,7 @@ namespace NCoreEngine.Editor
             EngineTheme.DrawText(sDisplay, (int)searchRect.X + 12, (int)searchRect.Y + 8, 12,
                 string.IsNullOrEmpty(apiSearchQuery) ? EngineTheme.TextMuted : EngineTheme.TextMain);
 
-            if (EngineTheme.DrawButton(new Rectangle(box.Right - 130, box.Y + 48, 110, 32), "Сброс"))
+            if (EngineTheme.DrawButton(new Rectangle(boxRight - 130, box.Y + 48, 110, 32), "Сброс"))
             {
                 apiSearchQuery = "";
                 selectedDepartment = "Все";
@@ -124,11 +128,10 @@ namespace NCoreEngine.Editor
                 EngineTheme.DrawText($"[{results[i].Department}]  {results[i].Signature}", (int)row.X + 10, ry + 7, 11, EngineTheme.TextMain);
             }
 
-            if (EngineTheme.DrawButton(new Rectangle(box.Right - 140, box.Bottom - 48, 120, 34), "Закрыть", true))
+            if (EngineTheme.DrawButton(new Rectangle(boxRight - 140, boxBottom - 48, 120, 34), "Закрыть", true))
             {
                 ShowApiLibraryModal = false;
             }
         }
     }
 }
-
