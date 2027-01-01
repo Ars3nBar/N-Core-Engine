@@ -55,7 +55,7 @@ namespace NCoreEngineInstaller
         private static readonly Color TextMain = Color.FromArgb(242, 245, 250);
         private static readonly Color TextMuted = Color.FromArgb(145, 155, 172);
 
-        private const string LatestReleaseApi = "https://github.com";
+        private const string LatestReleaseApi = "https://github.com/Ars3nBar/N-Core-Engine/releases";
 
         public SetupForm()
         {
